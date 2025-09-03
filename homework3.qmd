@@ -1,0 +1,152 @@
+---
+title: "Homework 3"
+format: html
+editor: visual
+---
+
+## Homework 3
+
+Load list
+
+```{r}
+load("hw2_list.rda")
+
+```
+
+### Task 1:
+
+1.  Creating the status column
+
+```{r}
+dim(bp_list[["treatment"]])
+bp_list[["treatment"]]$status<- character(20) 
+bp_list[["treatment"]]
+
+bp_list[["placebo"]]$status<- character(10) 
+bp_list[["placebo"]]
+```
+
+![]()
+
+2.  Assigning names to the status column
+
+```{r}
+for (row in 1:20){
+  
+  post_bp<-bp_list[["treatment"]][row,"post_bp"]
+  
+  
+  if (post_bp<=120){
+    bp_list[["treatment"]][row,"status"]<-"optimal"
+  }
+  
+  else if ((post_bp>120) & (post_bp<=130)){
+    bp_list[["treatment"]][row,"status"]<-"borderline"
+  }
+  else{
+    bp_list[["treatment"]][row,"status"]<-"high"
+  }
+  
+}
+bp_list[["treatment"]]
+```
+
+3.  Assigning names to the status column
+
+```{r}
+for (row in 1:10){
+  
+  post_bp<-bp_list[["placebo"]][row,"post_bp"]
+  
+  
+  if (post_bp<=120){
+    bp_list[["placebo"]][row,"status"]<-"optimal"
+  }
+  
+  else if ((post_bp>120) & (post_bp<=130)){
+    bp_list[["placebo"]][row,"status"]<-"borderline"
+  }
+  else{
+    bp_list[["placebo"]][row,"status"]<-"high"
+  }
+  
+}
+bp_list[["placebo"]]
+```
+
+### Task 2
+
+1.  Writing a function to get stats for the list.
+
+```{r}
+hw_fun <- function(mylist, stat = "mean"){
+  
+  # Check if list
+  if (class(mylist)!="list"){
+    stop("Must be a list")
+  }
+  # checks if 2 items
+  if (length(mylist)!=2){
+    stop("Must have length 2")
+  }
+  
+  #checks if dataframe
+  if ((class(mylist[[1]])!="data.frame") | (class(mylist[[2]])!="data.frame")){
+    stop("All elements must be dataframes")
+  }
+  
+  # checks if treatment is in list names are correct
+  if (!("treatment" %in% names(mylist))){
+    stop("treatment must be in one of your dataframes")
+  }
+  if (!("placebo" %in% names(mylist))){
+    stop("placebo must be in one of your dataframes")
+  }
+      
+  my_fun <- get(stat)
+
+    # Preparing names
+  placebo_pre_stat <- paste("placebo_pre", stat, sep = "_")
+  placebo_post_stat <- paste("placebo_post", stat,sep = "_")
+  placebo_diff_stat <- paste("placebo_diff", stat,sep = "_")
+  treatment_pre_stat <- paste("treatment_pre", stat,sep = "_")
+  treatment_post_stat <- paste("treatment_post", stat,sep = "_")
+  treatment_diff_stat <- paste("treatment_diff", stat,sep = "_")
+  
+  # Adding names and stats to the vector
+  summary_vec <- c()
+  summary_vec[[placebo_pre_stat]] <- my_fun( mylist[["placebo"]][,"pre_bp"] )
+  
+  summary_vec[[placebo_post_stat]] <- my_fun( mylist[["placebo"]][,"post_bp"] )
+  
+  summary_vec[[placebo_diff_stat]] <- my_fun( mylist[["placebo"]][,"diff_bp"] )
+  
+    summary_vec[[treatment_pre_stat]] <- my_fun( mylist[["treatment"]][,"pre_bp"] )
+  
+  summary_vec[[treatment_post_stat]] <- my_fun( mylist[["treatment"]][,"post_bp"] )
+  
+  summary_vec[[treatment_diff_stat]] <- my_fun( mylist[["treatment"]][,"diff_bp"] )
+  
+
+  
+  
+  return(summary_vec)
+}
+
+```
+
+2.  Testing out the function
+
+```{r}
+# mean
+hw_fun(bp_list)
+# var
+hw_fun(bp_list,"var")
+#sd
+hw_fun(bp_list,"sd")
+# min 
+hw_fun(bp_list, "min")
+#max
+hw_fun(bp_list,"max")
+
+```
